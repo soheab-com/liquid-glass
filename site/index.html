@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Slide, pull, flick: Liquid Glass Navbar, Liquid Glass Sheet and Flickroll</title>
+<meta name="description" content="Three parts of an app that feel like iOS, for the web: a glass tab bar, a bottom sheet and a photo library.">
+<link rel="canonical" href="https://soheab.com/liquid-glass/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Slide, pull, flick.">
+<meta property="og:description" content="Three parts of an app that feel like iOS, for the web.">
+<meta property="og:url" content="https://soheab.com/liquid-glass/">
+<meta property="og:image" content="https://soheab.com/liquid-glass/social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A glass tab bar, a glass sheet and a roll of printed photos in one scene">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main data-sheet-page>
+  <section class="red" id="start">
+    <div class="words">
+      <h1><span>Slide,</span> <span>pull,</span> <span>flick.</span></h1>
+      <p class="tag">Three parts of an app that feel like iOS, for the web.</p>
+      <p class="one">This whole page is made with them. Flick a photo to keep it.</p>
+    </div>
+    <div class="pile">
+{{PILE}}
+    </div>
+  </section>
+  <section class="red" id="navbar">
+    <div class="words">
+      <h2>Liquid Glass Navbar</h2>
+      <p class="tag">Slide across.</p>
+      <p class="one">A glass tab bar, like the one on this page. Do something to it.</p>
+      <div class="tricks" data-of="navbar" role="group" aria-label="Try it">
+      <button type="button" data-trick="slide" data-says="The highlight goes where your finger goes." aria-pressed="false">Slide</button>
+      <button type="button" data-trick="count" data-says="Numbers, dots and warnings, right on the tab." aria-pressed="false">Count</button>
+      <button type="button" data-trick="fold" data-says="Tabs that don’t fit fold into More." aria-pressed="false">Fold</button>
+      <button type="button" data-trick="move" data-says="Any side of the screen will do." aria-pressed="false">Move</button>
+      <button type="button" data-trick="shrink" data-says="Only the icons, for when you’re reading." aria-pressed="false">Shrink</button>
+      <button type="button" data-trick="turn" data-says="Tabs make way for what you can do right now." aria-pressed="false">Turn</button>
+    </div>
+    <p class="says" aria-live="polite"></p>
+      <nav class="links" aria-label="Liquid Glass Navbar">
+      <a href="https://soheab.com/liquid-glass-navbar/">Website</a>
+      <a href="https://soheab.com/liquid-glass-navbar/docs/">Docs</a>
+      <a href="https://soheab.com/liquid-glass-navbar/builder/">Builder</a>
+      <a href="https://github.com/soheab-com/liquid-glass-navbar">GitHub</a>
+    </nav>
+    </div>
+    <div class="view" data-view="cliffs"></div>
+    <img class="thing bar" src="things/bar.webp" alt="" loading="lazy" decoding="async">
+  </section>
+  <section class="blue" id="sheet">
+    <div class="words">
+      <h2>Liquid Glass Sheet</h2>
+      <p class="tag">Pull it up.</p>
+      <p class="one">A bottom sheet that stays where you let go. Pick how it comes.</p>
+      <div class="tricks" data-of="sheet" role="group" aria-label="Try it">
+      <button type="button" data-trick="pull" data-says="Up, down, or leave it halfway." aria-pressed="false">Pull</button>
+      <button type="button" data-trick="swipe" data-says="The next one is waiting at the side." aria-pressed="false">Swipe</button>
+      <button type="button" data-trick="side" data-says="Take it to a side, or the middle." aria-pressed="false">Move</button>
+      <button type="button" data-trick="stack" data-says="A sheet on a sheet on a sheet." aria-pressed="false">Stack</button>
+      <button type="button" data-trick="lean" data-says="The page falls back as it comes up." aria-pressed="false">Lean</button>
+      <button type="button" data-trick="clear" data-says="From frosted to see-through." aria-pressed="false">Clear</button>
+    </div>
+    <p class="says" aria-live="polite"></p>
+      <nav class="links" aria-label="Liquid Glass Sheet">
+      <a href="https://soheab.com/liquid-glass-sheet/">Website</a>
+      <a href="https://soheab.com/liquid-glass-sheet/docs/">Docs</a>
+      <a href="https://soheab.com/liquid-glass-sheet/builder/">Builder</a>
+      <a href="https://github.com/soheab-com/liquid-glass-sheet">GitHub</a>
+    </nav>
+    </div>
+    <div class="view" data-view="fjord"></div>
+    <img class="thing slab" src="things/sheet.webp" alt="" loading="lazy" decoding="async">
+  </section>
+  <section class="teal" id="flickroll">
+    <img class="thing roll" src="things/roll.webp" alt="" loading="lazy" decoding="async">
+    <div class="words">
+      <h2 class="flickroll">Flickroll</h2>
+      <p class="tag">Flick through your camera roll.</p>
+      <p class="one">A photo library you pinch and swipe. The ones you kept have a heart.</p>
+      <nav class="links" aria-label="Flickroll">
+      <a href="https://soheab.com/flickroll/">Website</a>
+      <a href="https://soheab.com/flickroll/docs/">Docs</a>
+      <a href="https://soheab.com/flickroll/builder/">Builder</a>
+      <a href="https://github.com/soheab-com/flickroll">GitHub</a>
+    </nav>
+    </div>
+    <div class="stick"><div class="tricks" data-of="flickroll" role="group" aria-label="Try it">
+      <button type="button" data-trick="zoom" data-says="From two big ones to a wall of small ones." aria-pressed="false">Pinch</button>
+      <button type="button" data-trick="pick" data-says="Hold one, then swipe over the rest." aria-pressed="false">Pick</button>
+      <button type="button" data-trick="shape" data-says="Squares, or the whole picture." aria-pressed="false">Crop</button>
+      <button type="button" data-trick="ask" data-says="Type what you’re looking for." aria-pressed="false">Ask</button>
+      <button type="button" data-trick="dress" data-says="Liquid Glass for iOS, Material for Android." aria-pressed="false">Dress</button>
+      <button type="button" data-trick="more" data-says="Videos, GIFs, and even code." aria-pressed="false">Play</button>
+    </div>
+    <p class="says" aria-live="polite"></p>
+      <label class="ask" hidden><span class="unseen">Search the photos</span><input type="search" placeholder="Try “sea” or “at night”" autocomplete="off" enterkeyhint="search"></label>
+    </div>
+    <div class="photos"><noscript><div class="still">
+{{STILL}}
+    </div></noscript></div>
+  </section>
+  <footer class="end">
+    <nav class="three" aria-label="The three projects">
+      <a href="https://soheab.com/liquid-glass-navbar/"><img src="icons/navbar.webp" alt="" width="104" height="104" loading="lazy"><span>Liquid Glass Navbar</span></a>
+      <a href="https://soheab.com/liquid-glass-sheet/"><img src="icons/sheet.webp" alt="" width="104" height="104" loading="lazy"><span>Liquid Glass Sheet</span></a>
+      <a href="https://soheab.com/flickroll/"><img src="icons/flickroll.webp" alt="" width="104" height="104" loading="lazy"><span class="flickroll">Flickroll</span></a>
+    </nav>
+    <!-- Another project is another one of these. -->
+    <nav class="more" aria-labelledby="more">
+      <h2 id="more">Other things I made</h2>
+      <p><img src="icons/shelf.svg" alt="" width="60" height="60" loading="lazy"><span><a href="https://shelf.soheab.com/"><b>Shelf</b></a> A catalogue of Discord libraries. <a href="https://github.com/soheab-com/shelf" aria-label="Shelf on GitHub">GitHub</a></span></p>
+      <p><img src="icons/cf-dash.webp" alt="" width="60" height="60" loading="lazy"><span><a href="https://soheab.com/cf-dash/demo/"><b>cf-dash</b></a> Your Cloudflare domains, on your phone. This is the demo. <a href="https://github.com/soheab-com/cf-dash" aria-label="cf-dash on GitHub">GitHub</a></span></p>
+    </nav>
+    <div class="me">
+      <p>All three are plain TypeScript and CSS, for any framework. They’re open source and install from GitHub.</p>
+      <a href="https://github.com/Soheab">Soheab on GitHub</a>
+      <details><summary>Credits</summary><p>Photos from Unsplash by {{PEOPLE}}. Clips from Big Buck Bunny and Sintel, © Blender Foundation, CC BY 3.0, shortened. The three projects are under the MPL-2.0 and not affiliated with Apple or Google.</p></details>
+    </div>
+  </footer>
+</main>
+<nav id="bar" aria-label="Main" hidden>
+  <a href="#start" aria-current="page"><svg data-navbar-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5.500v-6h-5v6H4z"/></svg><span data-navbar-label>Start</span></a>
+  <a href="#navbar"><svg data-navbar-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 0 8H7a4 4 0 0 1 0-8zM8 12h.01M12 12h.01M16 12h.01"/></svg><span data-navbar-label>Navbar</span></a>
+  <a href="#sheet"><svg data-navbar-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a1.500 1.500 0 0 1 1.500 1.500v13A1.500 1.500 0 0 1 18 20H6a1.500 1.500 0 0 1-1.500-1.500v-13A1.500 1.500 0 0 1 6 4zM4.500 11.500h15M10.500 14.500h3"/></svg><span data-navbar-label>Sheet</span></a>
+  <a href="#flickroll"><svg data-navbar-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.500A1.500 1.500 0 0 1 5.500 4H10v6.500H4zM14 4h4.500A1.500 1.500 0 0 1 20 5.500v5h-6zM4 14.500h6V20H5.500A1.500 1.500 0 0 1 4 18.500zM14 14.500h6v4a1.500 1.500 0 0 1-1.500 1.500H14z"/></svg><span data-navbar-label>Flickroll</span></a>
+</nav>
+</body>
+</html>

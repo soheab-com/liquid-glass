@@ -1,0 +1,28 @@
+{
+  "name": "liquid-glass-family",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The front page of Liquid Glass Navbar, Liquid Glass Sheet and Flickroll.",
+  "license": "MPL-2.0",
+  "author": "Soheab",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:brand": "node brand/build.mjs && node brand/things.mjs",
+    "test": "playwright test",
+    "perf": "node scripts/perf.mjs"
+  },
+  "dependencies": {
+    "@soheab-com/flickroll": "git+https://github.com/soheab-com/flickroll.git#e772b93904562f15f96306a29be78aecf6d6e864",
+    "@soheab-com/liquid-glass-navbar": "git+https://github.com/soheab-com/liquid-glass-navbar.git#v1.2.0",
+    "@soheab-com/liquid-glass-sheet": "git+https://github.com/soheab-com/liquid-glass-sheet.git#51b4a159fa626169a46386b86e6dc87b314986cd"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "axe-core": "^4.14.1",
+    "esbuild": "0.28.2",
+    "sharp": "^0.34.0",
+    "subset-font": "^2.10.0",
+    "three": "^0.188.0"
+  }
+}
