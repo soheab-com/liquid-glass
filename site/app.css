@@ -116,6 +116,7 @@ h1 { font-size: min(21vw, 13svh); } h1 span { display: inline-block; }
 #bar[data-at=flickroll] { --lg-nav-accent: light-dark(#083f43, #97e2e3); }
 
 .lg-sheet { font-family: Funnel, system-ui, sans-serif; --lg-sheet-padding: 22px; --lg-sheet-max-width: 620px; --lg-sheet-accent: light-dark(#1c56b4, #9cc4ff); }
+.lg-sheet-peek--full { color: revert-layer; }
 .about { display: grid; gap: 16px; padding-bottom: 6px; }
 .about h3 { margin: 0; font-size: 30px; font-weight: 700; line-height: 1.02; letter-spacing: -.03em; text-wrap: balance; }
 .about p { margin-top: 6px; font-size: 17px; line-height: 1.35; }

@@ -90,6 +90,22 @@ test('the sheet comes up with the finger and stays', async ({ page }) => {
   expect(await top(page)).toBe(before);
 });
 
+test('the next photo is ready before swiping the sheet', async ({ page }) => {
+  const { drag } = await hand(page);
+  await go(page, 'sheet');
+  await page.locator('[data-trick=swipe]').tap();
+  const sheet = page.getByRole('dialog', { name: 'Swipe', exact: true });
+  const next = page.locator('.lg-sheet-peek--next');
+  await expect(next.locator('h3')).toHaveText('Pale cliffs and a turquoise sea');
+  await expect(next).toHaveCSS('color', await sheet.evaluate((element) => getComputedStyle(element).color));
+  await next.locator('img').evaluate((image) => image.decode());
+
+  const { x, y, width, height } = await sheet.boundingBox();
+  await drag([x + width * 0.8, y + height * 0.25], [x + width * 0.2, y + height * 0.25]);
+  await expect(sheet.getByRole('heading')).toHaveText('Pale cliffs and a turquoise sea');
+  await expect(next.locator('h3')).toHaveText('A waterfall between green slopes');
+});
+
 test('holding a photo offers what to do with it', async ({ page }) => {
   const { send } = await hand(page);
   await go(page, 'flickroll');

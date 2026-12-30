@@ -444,8 +444,8 @@ const tricks = {
     },
     swipe(on) {
       let now = 1;
-      const show = () => {
-        const photo = find(steps[now]);
+      const show = (id) => {
+        const photo = find(id);
         const box = facts(photo);
         const image = el('<img class="big" alt="">');
         Object.assign(image, { src: sized(photo.id, 800), alt: photo.title });
@@ -453,18 +453,19 @@ const tricks = {
         box.prepend(image);
         return box;
       };
-      let content = show();
+      let content = show(steps[now]);
       const made = sheet('Swipe', () => content, {
         detents: ['fit'],
         wide: {},
         peeks: {
+          preview: show,
           source: {
             neighbour: (side) => steps[now + side],
             head: (id) => Object.assign(el('<span></span>'), { textContent: find(id).title }),
             current: () => steps[now],
             go: (id) => {
               now = steps.indexOf(id);
-              content = show();
+              content = show(id);
               made.then((s) => s.update());
             },
           },
