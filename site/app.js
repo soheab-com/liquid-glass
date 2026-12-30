@@ -18,7 +18,34 @@ function optionForm(id) {
   $('.settings-fields', form).append($(`#${id}-options`).content.cloneNode(true));
   return form;
 }
-const preferences = Object.fromEntries(['navbar', 'sheet', 'flickroll'].map((id) => [id, Object.fromEntries(new FormData(optionForm(id)))]));
+const preferencesKey = 'liquid-glass:options';
+function storedPreferences() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(preferencesKey));
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
+  } catch {}
+  return {};
+}
+function loadPreferences() {
+  const saved = storedPreferences();
+  return Object.fromEntries(['navbar', 'sheet', 'flickroll'].map((id) => {
+    const form = optionForm(id);
+    for (const [name, initial] of new FormData(form)) {
+      const value = saved?.[id]?.[name];
+      if (typeof value !== 'string') continue;
+      const control = form.elements.namedItem(name);
+      control.value = value;
+      if (control.value !== value) control.value = initial;
+    }
+    return [id, Object.fromEntries(new FormData(form))];
+  }));
+}
+const preferences = loadPreferences();
+const springs = {
+  quick: { response: 0.22, dampingRatio: 1 },
+  soft: { response: 0.52, dampingRatio: 1 },
+  springy: { response: 0.4, dampingRatio: 0.72 },
+};
 
 const sized = (id, wide) => `photos/${id}-${wide}.webp`;
 const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20z"/></svg>';
@@ -47,20 +74,44 @@ const home = () => {
   const { position } = preferences.navbar;
   return position === 'auto' ? (sideways.matches ? 'right' : 'bottom') : position;
 };
-const navbarGlass = () => ({ style: preferences.navbar.style, ...(coarse && { reflection: 0 }) });
+function navbarGlass() {
+  const { style, barBlur, gloss, lightAngle } = preferences.navbar;
+  return {
+    style, blur: barBlur === 'auto' ? undefined : Number(barBlur),
+    gloss: Number(gloss) / 100, lightAngle: Number(lightAngle),
+    ...(coarse && { reflection: 0 }),
+  };
+}
+const navbarOverflow = () => {
+  const { overflow } = preferences.navbar;
+  return overflow === 'none' ? false : { style: overflow, maxVisible: 2 };
+};
 // Enough of its own colour to read the names over any photo.
 const navbarBackground = 'light-dark(rgb(248 250 254 / .82), rgb(34 35 39 / .75))';
+const navbarTint = () => {
+  const { style, barTransparency } = preferences.navbar;
+  return style === 'regular' && barTransparency === 'auto' ? navbarBackground : undefined;
+};
+const navbarTransparency = () => preferences.navbar.barTransparency === 'auto' ? undefined : Number(preferences.navbar.barTransparency);
+const navbarLens = () => ({ style: preferences.navbar.lens, stretch: Number(preferences.navbar.stretch) / 100 });
+const navbarMagnify = () => preferences.navbar.magnify === 'auto' ? !coarse : preferences.navbar.magnify === 'on';
 const bar = mountLiquidGlassNavbar(nav, {
   position: home(),
   doubleTap: false,
-  magnify: !coarse,
-  animations: true,
+  labels: preferences.navbar.labels === 'show',
+  equalWidth: preferences.navbar.equalWidth === 'equal',
+  overflow: navbarOverflow(),
+  scrollCompact: preferences.navbar.scrollCompact === 'on',
+  magnify: navbarMagnify(),
+  animations: preferences.navbar.animations === 'on',
   // Safari would bend a copy of the page, which can't keep up with a pinch. It frosts the real one instead.
   refractionSources: false,
-  background: navbarBackground,
+  background: navbarTint(),
+  transparency: navbarTransparency(),
   // Reading colours for its reflections takes an old phone a quarter of a second.
   quality: coarse ? 'reduced' : 'auto',
   glass: navbarGlass(),
+  lens: navbarLens(),
   onAction: (item) => act(item.dataset.act, item),
 });
 
@@ -218,8 +269,17 @@ function listed() {
 }
 let look = preferences.flickroll.look;
 function photoStyle() {
-  const { gap } = preferences.flickroll;
-  return { look, gap: gap === 'auto' ? (look === 'glass' ? 2 : 4) : Number(gap) };
+  const { gap, gridSpring } = preferences.flickroll;
+  return { look, gap: gap === 'auto' ? (look === 'glass' ? 2 : 4) : Number(gap), spring: springs[gridSpring] ?? {} };
+}
+function photoSteps(shape, width) {
+  const { density } = preferences.flickroll;
+  if (shape === 'whole') {
+    const heights = width < 560 ? [250, 150, 84] : [420, 290, 170, 96];
+    return heights.map((height) => Math.round(height * ({ roomy: 1.25, normal: 1, dense: 0.7 })[density]));
+  }
+  const columns = width < 560 ? [2, 3, 5, 7] : width < 1000 ? [3, 5, 7, 9] : [4, 6, 8, 12];
+  return columns.map((count) => count + ({ roomy: -1, normal: 0, dense: 2 })[density]);
 }
 const host = $('.photos');
 let grid = null;
@@ -232,7 +292,7 @@ function mountPhotos() {
     ...photoStyle(),
     shape: preferences.flickroll.shape,
     selectable: true,
-    steps: { square: (width) => (width < 560 ? [2, 3, 5, 7] : width < 1000 ? [3, 5, 7, 9] : [4, 6, 8, 12]) },
+    steps: { square: (width) => photoSteps('square', width), whole: (width) => photoSteps('whole', width) },
     menu: (items) => [
       {
         many: true,
@@ -263,14 +323,23 @@ function view(index, items = photos) {
     gone.delete(wanted);
     grid.setItems(listed());
   }
+  const { viewerOpening, viewerSpring, viewerHeading, viewerActions, viewerInfo } = preferences.flickroll;
+  const sidebar = viewerInfo === 'open' && matchMedia('(min-width: 900px)').matches;
+  const spread = viewerActions === 'spread';
   openViewer(grid, {
     index: grid.items.findIndex(({ id }) => id === wanted),
     look,
-    title: (item) => ({ title: item.title }),
+    instant: viewerOpening === 'instant',
+    spring: springs[viewerSpring],
+    ...(sidebar && { info: facts, infoOpen: true }),
+    title: (item, index, total) => {
+      const count = `${index + 1} of ${total}`;
+      return { title: viewerHeading === 'count' ? count : item.title, detail: viewerHeading === 'both' ? count : undefined };
+    },
     actions: [
-      { id: 'keep', label: 'Keep', icon: icons.heart, key: 'f', on: ({ id }) => kept.has(id), run: ({ id }) => keep(id) },
-      { id: 'details', label: 'Details', icon: icons.info, run: (item) => details(item) },
-      { id: 'bin', label: 'Bin', icon: icons.bin, key: 'Delete', run: (item, viewer) => viewer.remove(() => { gone.add(item.id); grid.setItems(listed()); }) },
+      { id: 'keep', label: 'Keep', icon: icons.heart, key: 'f', place: spread ? 'start' : 'middle', on: ({ id }) => kept.has(id), run: ({ id }) => keep(id) },
+      ...(!sidebar ? [{ id: 'details', label: 'Details', icon: icons.info, run: (item) => details(item) }] : []),
+      { id: 'bin', label: 'Bin', icon: icons.bin, key: 'Delete', place: spread ? 'end' : 'middle', run: (item, viewer) => viewer.remove(() => { gone.add(item.id); grid.setItems(listed()); }) },
     ],
   });
 }
@@ -310,12 +379,26 @@ const open = new Set();
 const holding = new WeakSet();
 const hold = () => { document.documentElement.style.overflow = [...open].some((made) => holding.has(made)) ? 'hidden' : ''; };
 function sheetSettings(overrides = {}) {
-  const { theme, rim, transparency, blur, stops, flick } = preferences.sheet;
+  const { theme, rim, transparency, blur, stops, flick, radius, adapt, refraction, dim, backdropTap, grabber, rubberBand, spring } = preferences.sheet;
+  const tune = springs[spring];
   return {
     stops,
     flick,
     ...overrides,
-    glass: { adapt: false, theme, rim: rim === 'show', transparency: Number(transparency), blur: Number(blur), ...overrides.glass },
+    grabber: grabber === 'show' || (grabber === 'drag' && { cycles: false }),
+    rubberBand: Number(rubberBand) / 100,
+    springs: tune && { open: tune, close: tune, detent: tune, move: tune },
+    backdrop: {
+      ...overrides.backdrop,
+      dim: dim === 'demo' ? overrides.backdrop?.dim : Number(dim) / 100,
+      closeOnTap: backdropTap === 'off' ? false : overrides.backdrop?.closeOnTap,
+    },
+    glass: {
+      theme, rim: rim === 'show', transparency: Number(transparency), blur: Number(blur), radius: `${radius}px`,
+      ...overrides.glass,
+      adapt: adapt === 'demo' ? (overrides.glass?.adapt ?? false) : adapt === 'on',
+      refraction: refraction === 'demo' ? overrides.glass?.refraction : refraction === 'on',
+    },
   };
 }
 async function sheet(label, content, options = {}) {
@@ -417,29 +500,45 @@ for (const button of all('[data-options]'))
     button.focus({ preventScroll: true });
     undo = closeAll;
     const made = sheet(label, form, {
-      bar: { title: label }, detents: ['fit', 'large'], wide: {}, stepBack: false,
+      bar: { title: label, close: true }, detents: ['fit', 'large'], wide: {}, stepBack: false,
       onClose: () => { if (mine === turnNumber) quit(); },
     });
-    const update = () => {
-      preferences[id] = Object.fromEntries(new FormData(form));
+    const update = (reset = false) => {
+      const previous = preferences[id];
+      const values = preferences[id] = Object.fromEntries(new FormData(form));
+      const changed = (...names) => names.some((name) => previous[name] !== values[name]);
+      const saved = storedPreferences();
+      if (reset) delete saved[id];
+      else saved[id] = values;
+      try { localStorage.setItem(preferencesKey, JSON.stringify(saved)); } catch {}
       if (id === 'navbar') {
-        bar.setPosition(home());
-        bar.setLabels(preferences.navbar.labels === 'show');
-        bar.setBackground(preferences.navbar.style === 'regular' ? navbarBackground : undefined);
-        bar.setGlass(navbarGlass());
+        if (changed('position')) bar.setPosition(home());
+        if (changed('labels')) bar.setLabels(values.labels === 'show');
+        if (changed('style', 'barTransparency')) bar.setBackground(navbarTint());
+        if (changed('style', 'barBlur', 'gloss', 'lightAngle')) bar.setGlass(navbarGlass());
+        if (changed('barTransparency')) bar.setTransparency(navbarTransparency());
+        if (changed('lens', 'stretch')) bar.setLens(navbarLens());
+        if (changed('equalWidth')) bar.setEqualWidth(values.equalWidth === 'equal');
+        if (changed('overflow')) bar.setOverflow(navbarOverflow());
+        if (changed('scrollCompact')) {
+          bar.setScrollCompact(values.scrollCompact === 'on');
+          if (values.scrollCompact === 'off') bar.setCompact(false);
+        }
+        if (changed('magnify')) bar.setMagnify(navbarMagnify());
+        if (changed('animations')) bar.setAnimations(values.animations === 'on');
       } else if (id === 'sheet') {
         made.then((s) => s.setOptions(sheetSettings()));
-      } else {
-        look = preferences.flickroll.look;
+      } else if (changed('look', 'gap', 'shape', 'density', 'gridSpring')) {
+        look = values.look;
         mountPhotos();
         grid.setLook(photoStyle());
-        grid.setShape(preferences.flickroll.shape);
+        if (changed('shape')) grid.setShape(values.shape);
       }
     };
-    form.addEventListener('input', update);
+    form.addEventListener('input', () => update());
     $('[data-reset]', form).addEventListener('click', () => {
       form.reset();
-      update();
+      update(true);
     });
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -480,7 +579,7 @@ const tricks = {
       setTimeout(() => on() && bar.openOverflow({ focus: false }), 500);
       return () => {
         bar.closeOverflow();
-        bar.setOverflow(false);
+        bar.setOverflow(navbarOverflow());
       };
     },
     move(on) {
@@ -496,8 +595,9 @@ const tricks = {
       return () => bar.setPosition(home());
     },
     shrink() {
+      const wasCompact = bar.compact;
       bar.setCompact(true);
-      return () => bar.setCompact(false);
+      return () => bar.setCompact(wasCompact);
     },
     turn() {
       bar.showContextActions([deed('share', 'Share', icons.float), deed('keep', 'Keep', icons.heart), deed('bin', 'Bin', icons.bin), deed('done', 'Done', icons.check)], { label: 'Actions' });
@@ -506,12 +606,14 @@ const tricks = {
   },
   sheet: {
     pull(on) {
+      const { pullStart, pullFloat } = preferences.sheet;
       const made = sheet('Pull', about('Pull me up', 'Let go anywhere and I stay there. Flick me and I go all the way. Grab me while I’m moving, I don’t mind.', [press('All the way', () => made.then((s) => s.expand()), true), press('Next: Swipe', () => next('swipe'))]), {
-        detents: [250, 'medium', 'large'], modal: false, float: true,
+        detents: [250, 'medium', 'large'], initial: Number(pullStart), modal: false, float: pullFloat === 'on',
       });
       return shut(made, on);
     },
     swipe(on) {
+      const { swipePreview, swipeGap, swipeHint } = preferences.sheet;
       let now = 1;
       const show = (id) => {
         const photo = find(id);
@@ -527,7 +629,8 @@ const tricks = {
         detents: ['fit'],
         wide: {},
         peeks: {
-          preview: show,
+          preview: swipePreview === 'full' ? show : undefined,
+          gap: Number(swipeGap),
           source: {
             neighbour: (side) => steps[now + side],
             head: (id) => Object.assign(el('<span></span>'), { textContent: find(id).title }),
@@ -538,7 +641,7 @@ const tricks = {
               made.then((s) => s.update());
             },
           },
-          nudge: { times: 99, key: 'family' },
+          nudge: swipeHint === 'on' && { times: 99, key: 'family' },
         },
       });
       return shut(made, on);
@@ -573,7 +676,7 @@ const tricks = {
     },
     lean(on) {
       const made = sheet('Lean', about('Mind the page', 'It falls back while I come forward. Pull me down slowly and watch it stand up again.', [press('Next: Clear', () => next('clear'), true)]), {
-        detents: [240, 'large'], initial: 1, stepBack: { start: 'open', scale: 0.12, offset: 24, radius: 34, tilt: 9 }, backdrop: { dim: 0.1 },
+        detents: [240, 'large'], initial: 1, stepBack: { start: 'open', scale: 0.12, offset: 24, radius: 34, tilt: Number(preferences.sheet.leanTilt) }, backdrop: { dim: 0.1 },
       });
       return shut(made, on);
     },

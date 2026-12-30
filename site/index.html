@@ -56,7 +56,7 @@
       <a href="https://github.com/soheab-com/liquid-glass-navbar">GitHub</a>
     </nav>
     </div>
-    <div class="view" data-view="cliffs"></div>
+    <div class="view" data-view="cliffs" data-sheet-refract="scroll"></div>
     <img class="thing bar" src="things/bar.webp" alt="" loading="lazy" decoding="async">
   </section>
   <section class="blue" id="sheet">
@@ -81,7 +81,7 @@
       <a href="https://github.com/soheab-com/liquid-glass-sheet">GitHub</a>
     </nav>
     </div>
-    <div class="view" data-view="fjord"></div>
+    <div class="view" data-view="fjord" data-sheet-refract="scroll"></div>
     <img class="thing slab" src="things/sheet.webp" alt="" loading="lazy" decoding="async">
   </section>
   <section class="teal" id="flickroll">
@@ -152,6 +152,40 @@
   <label>Glass <select name="style">
     <option value="regular">Regular</option><option value="clear">Clear</option><option value="tinted">Tinted</option>
   </select></label>
+  <details>
+    <summary>Glass and selection highlight</summary>
+    <label>Bar blur <select name="barBlur">
+      <option value="auto">Match glass style</option><option value="0">Off</option><option value="6">6 px</option>
+      <option value="16">16 px</option><option value="32">32 px</option>
+    </select></label>
+    <label>Bar transparency <select name="barTransparency">
+      <option value="auto">Match glass style</option><option value="0">Solid</option><option value="45">45%</option><option value="75">75%</option>
+    </select></label>
+    <label>Rim gloss (%) <input name="gloss" type="range" min="0" max="100" step="5" value="100"></label>
+    <label>Light angle (°) <input name="lightAngle" type="range" min="-90" max="90" step="5" value="0"></label>
+    <label>Highlight style <select name="lens">
+      <option value="glass">Glass</option><option value="tinted">Tinted</option><option value="outline">Outline</option>
+    </select></label>
+    <label>Highlight stretch (%) <input name="stretch" type="range" min="0" max="30" value="12"></label>
+  </details>
+  <details>
+    <summary>Layout and motion</summary>
+    <label>Tab widths <select name="equalWidth">
+      <option value="natural">Fit each tab</option><option value="equal">Equal</option>
+    </select></label>
+    <label>Extra tabs <select name="overflow">
+      <option value="none">Show all four</option><option value="menu">Two in More menu</option><option value="expand">Two in expandable More</option>
+    </select></label>
+    <label>Compact on scroll <select name="scrollCompact">
+      <option value="off">Off</option><option value="on">On</option>
+    </select></label>
+    <label>Icon magnification <select name="magnify">
+      <option value="auto">Automatic</option><option value="off">Off</option><option value="on">On</option>
+    </select></label>
+    <label>Extra animations <select name="animations">
+      <option value="on">On</option><option value="off">Off</option>
+    </select></label>
+  </details>
 </template>
 <template id="sheet-options">
   <label>Theme <select name="theme">
@@ -168,6 +202,50 @@
   <label>Quick flick <select name="flick">
     <option value="ends">All the way</option><option value="next">Next detent</option><option value="none">Coast</option>
   </select></label>
+  <details>
+    <summary>Glass and backdrop</summary>
+    <label>Corner radius (px) <input name="radius" type="range" min="8" max="48" step="2" value="28"></label>
+    <label>Adaptive contrast <select name="adapt">
+      <option value="demo">Match demo</option><option value="on">On</option><option value="off">Off</option>
+    </select></label>
+    <label>Edge refraction <select name="refraction">
+      <option value="demo">Match demo</option><option value="on">On</option><option value="off">Off</option>
+    </select></label>
+    <label>Backdrop dim <select name="dim">
+      <option value="demo">Match demo</option><option value="0">None</option><option value="15">15%</option>
+      <option value="30">30%</option><option value="55">55%</option>
+    </select></label>
+    <label>Tap backdrop to close <select name="backdropTap">
+      <option value="on">On</option><option value="off">Off</option>
+    </select></label>
+  </details>
+  <details>
+    <summary>Handles and motion</summary>
+    <label>Grabber <select name="grabber">
+      <option value="show">Show</option><option value="drag">No height toggle</option><option value="hide">Hide</option>
+    </select></label>
+    <label>Stretch past ends (%) <input name="rubberBand" type="range" min="0" max="100" step="5" value="55"></label>
+    <label>Spring <select name="spring">
+      <option value="demo">Match demo</option><option value="quick">Quick</option><option value="soft">Soft</option><option value="springy">Springy</option>
+    </select></label>
+  </details>
+  <details>
+    <summary>Pull, Swipe and Lean</summary>
+    <label>Pull starts at <select name="pullStart">
+      <option value="0">Low</option><option value="1">Medium</option><option value="2">Full height</option>
+    </select></label>
+    <label>Pull floats <select name="pullFloat">
+      <option value="on">On</option><option value="off">Off</option>
+    </select></label>
+    <label>Swipe previews on phones <select name="swipePreview">
+      <option value="full">Photo and details</option><option value="title">Title only</option>
+    </select></label>
+    <label>Swipe gap (px) <input name="swipeGap" type="range" min="0" max="24" step="2" value="8"></label>
+    <label>Swipe hint <select name="swipeHint">
+      <option value="on">Show</option><option value="off">Hide</option>
+    </select></label>
+    <label>Lean tilt (°) <input name="leanTilt" type="range" min="0" max="18" value="9"></label>
+  </details>
 </template>
 <template id="flickroll-options">
   <label>Style <select name="look">
@@ -180,6 +258,33 @@
     <option value="auto">Automatic</option><option value="0">None</option><option value="4">4 px</option>
     <option value="8">8 px</option><option value="12">12 px</option>
   </select></label>
+  <details>
+    <summary>Photo grid</summary>
+    <label>Grid density <select name="density">
+      <option value="normal">Standard</option><option value="roomy">Roomy</option><option value="dense">Dense</option>
+    </select></label>
+    <label>Grid animation spring <select name="gridSpring">
+      <option value="demo">Default</option><option value="quick">Quick</option><option value="soft">Soft</option><option value="springy">Springy</option>
+    </select></label>
+  </details>
+  <details>
+    <summary>Photo viewer</summary>
+    <label>Opening transition <select name="viewerOpening">
+      <option value="zoom">Grow from grid</option><option value="instant">Instant</option>
+    </select></label>
+    <label>Viewer animation spring <select name="viewerSpring">
+      <option value="demo">Match style</option><option value="quick">Quick</option><option value="soft">Soft</option><option value="springy">Springy</option>
+    </select></label>
+    <label>Viewer heading <select name="viewerHeading">
+      <option value="title">Title</option><option value="count">Photo counter</option><option value="both">Title and counter</option>
+    </select></label>
+    <label>Viewer actions <select name="viewerActions">
+      <option value="grouped">Together</option><option value="spread">Spread out</option>
+    </select></label>
+    <label>Wide photo details <select name="viewerInfo">
+      <option value="closed">Open on request</option><option value="open">Open beside photo</option>
+    </select></label>
+  </details>
 </template>
 <nav id="bar" aria-label="Main" hidden>
   <a href="#start" aria-current="page"><svg data-navbar-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5.500v-6h-5v6H4z"/></svg><span data-navbar-label>Start</span></a>

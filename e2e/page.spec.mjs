@@ -183,7 +183,7 @@ test('options carry through tricks, stacked sheets and the photo viewer', async 
 
   const navbar = await openOptions('navbar', 'Navbar options');
   await navbar.getByLabel('Position').selectOption('top');
-  await navbar.getByLabel('Glass').selectOption('tinted');
+  await navbar.locator('select[name=style]').selectOption('tinted');
   await done(navbar);
   await expect(page.locator('#bar')).toHaveAttribute('data-lg-navbar-position', 'top');
   await expect(page.locator('#bar')).toHaveClass(/lg-navbar--glass-tinted/);
@@ -211,7 +211,7 @@ test('options carry through tricks, stacked sheets and the photo viewer', async 
   }
 
   const flickroll = await openOptions('flickroll', 'Flickroll options');
-  await flickroll.getByLabel('Style').selectOption('material');
+  await flickroll.locator('select[name=look]').selectOption('material');
   await flickroll.getByLabel('Photo crop').selectOption('whole');
   await flickroll.getByLabel('Spacing').selectOption('8');
   await done(flickroll);
@@ -235,12 +235,84 @@ test('options carry through tricks, stacked sheets and the photo viewer', async 
   await page.keyboard.press('Escape');
   await settle(page);
 
+  await page.reload();
+  await expect(page.locator('#bar')).toHaveAttribute('data-lg-navbar-position', 'top');
+  await expect(page.locator('#bar')).toHaveClass(/lg-navbar--glass-tinted/);
+  await openOptions('sheet', 'Sheet options');
+  await expect(sheet).toHaveCSS('color-scheme', 'dark');
+  await expect(sheet).toHaveCSS('--lg-sheet-transparency', '15');
+  await done(sheet);
+
   await openOptions('flickroll', 'Flickroll options');
+  await expect(flickroll.locator('select[name=look]')).toHaveValue('material');
   await expect(flickroll.getByLabel('Spacing')).toHaveValue('8');
   await flickroll.getByRole('button', { name: 'Reset' }).click();
   await expect(flickroll.getByLabel('Spacing')).toHaveValue('auto');
   await done(flickroll);
   await expect(grid).toHaveAttribute('data-look', 'glass');
+  await page.reload();
+  await go(page, 'flickroll');
+  await expect(grid).toHaveAttribute('data-look', 'glass');
+  await expect(page.locator('#bar')).toHaveAttribute('data-lg-navbar-position', 'top');
+});
+
+test('expanded options configure the navbar lens, Swipe previews and the viewer', async ({ page }) => {
+  test.setTimeout(180000);
+  const openOptions = async (id, name) => {
+    await go(page, id);
+    await page.getByRole('button', { name }).click();
+    await settle(page);
+    return page.getByRole('dialog', { name });
+  };
+  const done = async (dialog) => {
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await settle(page);
+    await expect(dialog).toHaveCount(0);
+  };
+
+  const navbar = await openOptions('navbar', 'Navbar options');
+  await navbar.getByText('Glass and selection highlight', { exact: true }).click();
+  await navbar.getByLabel('Highlight style').selectOption('outline');
+  await navbar.getByText('Layout and motion', { exact: true }).click();
+  await navbar.getByLabel('Extra tabs').selectOption('menu');
+  await done(navbar);
+  await expect(page.locator('#bar [data-navbar-lens]')).toHaveAttribute('data-navbar-lens', 'outline');
+  const more = page.locator('#bar').getByRole('button', { name: 'More', exact: true });
+  await expect(more).toBeVisible();
+  await more.click();
+  await settle(page);
+  await page.locator('#bar').getByRole('link', { name: 'Flickroll', exact: true }).click();
+  await expect(page.locator('#bar')).toHaveAttribute('data-at', 'flickroll');
+
+  const sheet = await openOptions('sheet', 'Sheet options');
+  await sheet.getByText('Pull, Swipe and Lean', { exact: true }).click();
+  await sheet.getByLabel('Swipe previews on phones').selectOption('title');
+  await sheet.getByLabel('Swipe hint').selectOption('off');
+  await done(sheet);
+  await press(page, 'sheet', 'swipe');
+  const peek = page.locator('.lg-sheet-peek--next');
+  await expect(peek).toHaveAttribute('aria-label', 'Pale cliffs and a turquoise sea');
+  await expect(peek.locator('img')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await settle(page);
+  await expect(page.getByRole('dialog', { name: 'Swipe', exact: true })).toHaveCount(0);
+
+  const flickroll = await openOptions('flickroll', 'Flickroll options');
+  await flickroll.getByText('Photo grid', { exact: true }).click();
+  const tile = page.locator('.flk-tile').first();
+  const before = (await tile.boundingBox()).width;
+  await flickroll.getByLabel('Grid density').selectOption('dense');
+  await expect.poll(async () => (await tile.boundingBox()).width).toBeLessThan(before);
+  await flickroll.getByText('Photo viewer', { exact: true }).click();
+  await flickroll.getByLabel('Viewer heading').selectOption('both');
+  await flickroll.getByLabel('Viewer actions').selectOption('spread');
+  await done(flickroll);
+  await tile.click();
+  await settle(page);
+  const viewer = page.getByRole('dialog', { name: 'Viewer' });
+  await expect(viewer.locator('.flk-title small')).toHaveText(/^1 of \d+$/);
+  await expect(viewer.locator('.flk-start').getByRole('button', { name: 'Keep' })).toBeVisible();
+  await expect(viewer.locator('.flk-end').getByRole('button', { name: 'Bin' })).toBeVisible();
 });
 
 for (const [width, height] of [[320, 568], [375, 553], [390, 664], [844, 390], [667, 331], [768, 1024], [1024, 768], [1440, 900], [2200, 1200]])
