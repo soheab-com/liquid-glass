@@ -13,6 +13,12 @@ const el = (html) => {
 };
 document.documentElement.classList.add('live');
 const coarse = matchMedia('(pointer: coarse)').matches;
+function optionForm(id) {
+  const form = $('#options-form').content.firstElementChild.cloneNode(true);
+  $('.settings-fields', form).append($(`#${id}-options`).content.cloneNode(true));
+  return form;
+}
+const preferences = Object.fromEntries(['navbar', 'sheet', 'flickroll'].map((id) => [id, Object.fromEntries(new FormData(optionForm(id)))]));
 
 const sized = (id, wide) => `photos/${id}-${wide}.webp`;
 const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20z"/></svg>';
@@ -37,7 +43,13 @@ nav.hidden = false;
 const tabs = Object.fromEntries(all('a', nav).map((tab) => [tab.hash.slice(1), tab]));
 // On a phone on its side, the bottom is where the words are.
 const sideways = matchMedia('(orientation: landscape) and (max-height: 520px)');
-const home = () => (sideways.matches ? 'right' : 'bottom');
+const home = () => {
+  const { position } = preferences.navbar;
+  return position === 'auto' ? (sideways.matches ? 'right' : 'bottom') : position;
+};
+const navbarGlass = () => ({ style: preferences.navbar.style, ...(coarse && { reflection: 0 }) });
+// Enough of its own colour to read the names over any photo.
+const navbarBackground = 'light-dark(rgb(248 250 254 / .82), rgb(34 35 39 / .75))';
 const bar = mountLiquidGlassNavbar(nav, {
   position: home(),
   doubleTap: false,
@@ -45,11 +57,10 @@ const bar = mountLiquidGlassNavbar(nav, {
   animations: true,
   // Safari would bend a copy of the page, which can't keep up with a pinch. It frosts the real one instead.
   refractionSources: false,
-  // Enough of its own colour to read the names over any photo.
-  background: 'light-dark(rgb(248 250 254 / .82), rgb(34 35 39 / .75))',
+  background: navbarBackground,
   // Reading colours for its reflections takes an old phone a quarter of a second.
   quality: coarse ? 'reduced' : 'auto',
-  glass: coarse ? { reflection: 0 } : {},
+  glass: navbarGlass(),
   onAction: (item) => act(item.dataset.act, item),
 });
 
@@ -205,7 +216,11 @@ function listed() {
   const chosen = query.state.album ?? [];
   return [...extra, ...photos].filter((item) => !gone.has(item.id) && (!chosen.length || chosen.includes(item.album)) && matchesQuery(item, query, { text: ({ title, by }) => `${title} ${by}` }));
 }
-let look = 'glass';
+let look = preferences.flickroll.look;
+function photoStyle() {
+  const { gap } = preferences.flickroll;
+  return { look, gap: gap === 'auto' ? (look === 'glass' ? 2 : 4) : Number(gap) };
+}
 const host = $('.photos');
 let grid = null;
 $('noscript', host).remove();
@@ -214,7 +229,8 @@ function mountPhotos() {
   grid = mountGrid(host, {
     items: listed(),
     label: 'Photos',
-    look,
+    ...photoStyle(),
+    shape: preferences.flickroll.shape,
     selectable: true,
     steps: { square: (width) => (width < 560 ? [2, 3, 5, 7] : width < 1000 ? [3, 5, 7, 9] : [4, 6, 8, 12]) },
     menu: (items) => [
@@ -293,6 +309,15 @@ const load = () => (library ??= import('@soheab-com/liquid-glass-sheet'));
 const open = new Set();
 const holding = new WeakSet();
 const hold = () => { document.documentElement.style.overflow = [...open].some((made) => holding.has(made)) ? 'hidden' : ''; };
+function sheetSettings(overrides = {}) {
+  const { theme, rim, transparency, blur, stops, flick } = preferences.sheet;
+  return {
+    stops,
+    flick,
+    ...overrides,
+    glass: { adapt: false, theme, rim: rim === 'show', transparency: Number(transparency), blur: Number(blur), ...overrides.glass },
+  };
+}
 async function sheet(label, content, options = {}) {
   const { mountLiquidGlassSheet } = await load();
   const made = mountLiquidGlassSheet({
@@ -300,10 +325,9 @@ async function sheet(label, content, options = {}) {
     content,
     detents: ['fit'],
     wide: { from: false },
-    glass: { adapt: false },
     // Holding the page still this way keeps what moves along with scrolling where it is.
     lockScroll: false,
-    ...options,
+    ...sheetSettings(options),
     onClose: () => {
       open.delete(made);
       hold();
@@ -376,6 +400,51 @@ for (const [of, group] of Object.entries(groups))
     if (of === 'flickroll') toPhotos();
     const mine = turnNumber;
     undo = tricks[of][button.dataset.trick](() => mine === turnNumber) ?? null;
+  });
+
+// Options belong to the page. A trick temporarily changes what's shown and gives these settings back.
+for (const button of all('[data-options]'))
+  button.addEventListener('click', async () => {
+    quit();
+    const mine = turnNumber;
+    await load();
+    if (mine !== turnNumber) return;
+
+    const id = button.dataset.options;
+    const label = button.getAttribute('aria-label');
+    const form = optionForm(id);
+    for (const [name, value] of Object.entries(preferences[id])) form.elements.namedItem(name).value = value;
+    button.focus({ preventScroll: true });
+    undo = closeAll;
+    const made = sheet(label, form, {
+      bar: { title: label }, detents: ['fit', 'large'], wide: {}, stepBack: false,
+      onClose: () => { if (mine === turnNumber) quit(); },
+    });
+    const update = () => {
+      preferences[id] = Object.fromEntries(new FormData(form));
+      if (id === 'navbar') {
+        bar.setPosition(home());
+        bar.setLabels(preferences.navbar.labels === 'show');
+        bar.setBackground(preferences.navbar.style === 'regular' ? navbarBackground : undefined);
+        bar.setGlass(navbarGlass());
+      } else if (id === 'sheet') {
+        made.then((s) => s.setOptions(sheetSettings()));
+      } else {
+        look = preferences.flickroll.look;
+        mountPhotos();
+        grid.setLook(photoStyle());
+        grid.setShape(preferences.flickroll.shape);
+      }
+    };
+    form.addEventListener('input', update);
+    $('[data-reset]', form).addEventListener('click', () => {
+      form.reset();
+      update();
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      made.then((s) => s.close());
+    });
   });
 
 const next = (id) => $(`[data-trick="${id}"]`, groups.sheet).click();
@@ -509,16 +578,22 @@ const tricks = {
       return shut(made, on);
     },
     clear(on) {
-      const slider = el('<input type="range" min="0" max="60" value="14" aria-label="How clear the glass is">');
+      const { transparency, blur } = preferences.sheet;
+      const start = Number(transparency);
+      const slider = el('<input type="range" min="0" max="60" aria-label="How clear the glass is">');
+      slider.value = start;
       const box = about('See through me', 'The text turns dark or light by itself, and the glass keeps what it needs to stay readable.', [press('Next: Pull', () => next('pull'), true)]);
       $('.do', box).before(slider);
-      const made = sheet('Clear', box, { detents: [310, 'large'], modal: false, float: true, glass: { transparency: 14, adapt: true, refraction: !coarse } });
-      const set = (value) => made.then((s) => s.setOptions({ glass: { transparency: value, blur: 22 - value * 0.2, adapt: true, refraction: !coarse } }));
+      const glass = { adapt: true, refraction: !coarse };
+      const made = sheet('Clear', box, { detents: [310, 'large'], modal: false, float: true, glass });
+      const set = (value) => made.then((s) => s.setOptions(sheetSettings({
+        glass: { ...glass, transparency: value, blur: Math.max(0, Number(blur) - (value - start) * 0.2) },
+      })));
       let touched = false;
       slider.oninput = () => { touched = true; set(Number(slider.value)); };
       (async () => {
         await wait(800);
-        for (let value = 14; value <= 46 && on() && !touched && !reducedMotion(); value += 2) {
+        for (let value = start; value <= 46 && on() && !touched && !reducedMotion(); value += 2) {
           slider.value = value;
           set(value);
           await wait(32);
@@ -560,8 +635,9 @@ const tricks = {
       return () => { if (grid.selecting) grid.select(false); };
     },
     shape() {
-      grid.setShape('whole');
-      return () => grid.setShape('square');
+      const { shape } = preferences.flickroll;
+      grid.setShape(shape === 'square' ? 'whole' : 'square');
+      return () => grid.setShape(shape);
     },
     ask(on) {
       field.parentElement.hidden = false;
@@ -584,11 +660,11 @@ const tricks = {
       };
     },
     dress() {
-      look = 'material';
-      grid.setLook({ look });
+      look = preferences.flickroll.look === 'glass' ? 'material' : 'glass';
+      grid.setLook(photoStyle());
       return () => {
-        look = 'glass';
-        grid.setLook({ look });
+        look = preferences.flickroll.look;
+        grid.setLook(photoStyle());
       };
     },
     more(on) {

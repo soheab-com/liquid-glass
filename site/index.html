@@ -49,6 +49,7 @@
     </div>
     <p class="says" aria-live="polite"></p>
       <nav class="links" aria-label="Liquid Glass Navbar">
+      <button class="options-open" type="button" data-options="navbar" aria-label="Navbar options" aria-haspopup="dialog">Options</button>
       <a href="https://soheab.com/liquid-glass-navbar/">Website</a>
       <a href="https://soheab.com/liquid-glass-navbar/docs/">Docs</a>
       <a href="https://soheab.com/liquid-glass-navbar/builder/">Builder</a>
@@ -73,6 +74,7 @@
     </div>
     <p class="says" aria-live="polite"></p>
       <nav class="links" aria-label="Liquid Glass Sheet">
+      <button class="options-open" type="button" data-options="sheet" aria-label="Sheet options" aria-haspopup="dialog">Options</button>
       <a href="https://soheab.com/liquid-glass-sheet/">Website</a>
       <a href="https://soheab.com/liquid-glass-sheet/docs/">Docs</a>
       <a href="https://soheab.com/liquid-glass-sheet/builder/">Builder</a>
@@ -89,6 +91,7 @@
       <p class="tag">Flick through your camera roll.</p>
       <p class="one">A photo library you pinch and swipe. The ones you kept have a heart.</p>
       <nav class="links" aria-label="Flickroll">
+      <button class="options-open" type="button" data-options="flickroll" aria-label="Flickroll options" aria-haspopup="dialog">Options</button>
       <a href="https://soheab.com/flickroll/">Website</a>
       <a href="https://soheab.com/flickroll/docs/">Docs</a>
       <a href="https://soheab.com/flickroll/builder/">Builder</a>
@@ -129,6 +132,55 @@
     </div>
   </footer>
 </main>
+<template id="options-form">
+  <form class="settings">
+    <div class="settings-fields"></div>
+    <div class="do">
+      <button type="button" data-reset>Reset</button>
+      <button type="submit" class="main">Done</button>
+    </div>
+  </form>
+</template>
+<template id="navbar-options">
+  <label>Position <select name="position">
+    <option value="auto">Automatic</option><option value="bottom">Bottom</option><option value="top">Top</option>
+    <option value="left">Left</option><option value="right">Right</option>
+  </select></label>
+  <label>Labels <select name="labels">
+    <option value="show">Show</option><option value="hide">Hide</option>
+  </select></label>
+  <label>Glass <select name="style">
+    <option value="regular">Regular</option><option value="clear">Clear</option><option value="tinted">Tinted</option>
+  </select></label>
+</template>
+<template id="sheet-options">
+  <label>Theme <select name="theme">
+    <option value="auto">Automatic</option><option value="light">Light</option><option value="dark">Dark</option>
+  </select></label>
+  <label>Lit rim <select name="rim">
+    <option value="show">Show</option><option value="hide">Hide</option>
+  </select></label>
+  <label>Transparency (%) <input name="transparency" type="range" min="0" max="40" value="14"></label>
+  <label>Blur (px) <input name="blur" type="range" min="0" max="40" value="20"></label>
+  <label>Drag stops <select name="stops">
+    <option value="anywhere">Anywhere</option><option value="detents">At detents</option>
+  </select></label>
+  <label>Quick flick <select name="flick">
+    <option value="ends">All the way</option><option value="next">Next detent</option><option value="none">Coast</option>
+  </select></label>
+</template>
+<template id="flickroll-options">
+  <label>Style <select name="look">
+    <option value="glass">Liquid Glass</option><option value="material">Material</option>
+  </select></label>
+  <label>Photo crop <select name="shape">
+    <option value="square">Squares</option><option value="whole">Whole photos</option>
+  </select></label>
+  <label>Spacing <select name="gap">
+    <option value="auto">Automatic</option><option value="0">None</option><option value="4">4 px</option>
+    <option value="8">8 px</option><option value="12">12 px</option>
+  </select></label>
+</template>
 <nav id="bar" aria-label="Main" hidden>
   <a href="#start" aria-current="page"><svg data-navbar-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5.500v-6h-5v6H4z"/></svg><span data-navbar-label>Start</span></a>
   <a href="#navbar"><svg data-navbar-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 0 8H7a4 4 0 0 1 0-8zM8 12h.01M12 12h.01M16 12h.01"/></svg><span data-navbar-label>Navbar</span></a>

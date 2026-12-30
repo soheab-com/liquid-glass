@@ -167,6 +167,82 @@ test('the keyboard opens a photo, its details, and goes back one thing at a time
   await expect(viewer).toHaveCount(0);
 });
 
+test('options carry through tricks, stacked sheets and the photo viewer', async ({ page }) => {
+  test.setTimeout(180000);
+  const openOptions = async (id, name) => {
+    await go(page, id);
+    await page.getByRole('button', { name }).click();
+    await settle(page);
+    return page.getByRole('dialog', { name });
+  };
+  const done = async (dialog) => {
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await settle(page);
+    await expect(dialog).toHaveCount(0);
+  };
+
+  const navbar = await openOptions('navbar', 'Navbar options');
+  await navbar.getByLabel('Position').selectOption('top');
+  await navbar.getByLabel('Glass').selectOption('tinted');
+  await done(navbar);
+  await expect(page.locator('#bar')).toHaveAttribute('data-lg-navbar-position', 'top');
+  await expect(page.locator('#bar')).toHaveClass(/lg-navbar--glass-tinted/);
+  await expect(page.locator('#bar a')).toHaveCount(4);
+
+  const sheet = await openOptions('sheet', 'Sheet options');
+  await sheet.getByLabel('Theme').selectOption('dark');
+  await sheet.getByLabel('Lit rim').selectOption('hide');
+  await sheet.getByRole('slider', { name: 'Transparency (%)' }).press('ArrowRight');
+  await expect(sheet).toHaveCSS('color-scheme', 'dark');
+  await expect(sheet).toHaveCSS('--lg-sheet-transparency', '15');
+  await done(sheet);
+  await press(page, 'sheet', 'stack', 2200);
+  const stack = page.locator('.lg-sheet');
+  await expect(stack).toHaveCount(2);
+  for (const card of await stack.all()) {
+    await expect(card).toHaveCSS('color-scheme', 'dark');
+    await expect(card).toHaveCSS('--lg-sheet-transparency', '15');
+    await expect(card).toHaveClass(/lg-sheet--no-rim/);
+  }
+  for (const count of [1, 0]) {
+    await page.keyboard.press('Escape');
+    await settle(page);
+    await expect(stack).toHaveCount(count);
+  }
+
+  const flickroll = await openOptions('flickroll', 'Flickroll options');
+  await flickroll.getByLabel('Style').selectOption('material');
+  await flickroll.getByLabel('Photo crop').selectOption('whole');
+  await flickroll.getByLabel('Spacing').selectOption('8');
+  await done(flickroll);
+  const grid = page.locator('.flk-grid');
+  await expect(grid).toHaveAttribute('data-look', 'material');
+  await press(page, 'flickroll', 'dress');
+  await expect(grid).toHaveAttribute('data-look', 'glass');
+  await press(page, 'flickroll', 'dress');
+  await expect(grid).toHaveAttribute('data-look', 'material');
+  await page.locator('.flk-tile').first().click();
+  await settle(page);
+  const viewer = page.getByRole('dialog', { name: 'Viewer' });
+  await expect(viewer).toHaveAttribute('data-look', 'material');
+  await viewer.getByRole('button', { name: 'Details' }).click();
+  await settle(page);
+  const details = page.getByRole('dialog', { name: 'Details' });
+  await expect(details).toHaveCSS('color-scheme', 'dark');
+  await expect(details).toHaveClass(/lg-sheet--no-rim/);
+  await page.keyboard.press('Escape');
+  await settle(page);
+  await page.keyboard.press('Escape');
+  await settle(page);
+
+  await openOptions('flickroll', 'Flickroll options');
+  await expect(flickroll.getByLabel('Spacing')).toHaveValue('8');
+  await flickroll.getByRole('button', { name: 'Reset' }).click();
+  await expect(flickroll.getByLabel('Spacing')).toHaveValue('auto');
+  await done(flickroll);
+  await expect(grid).toHaveAttribute('data-look', 'glass');
+});
+
 for (const [width, height] of [[320, 568], [375, 553], [390, 664], [844, 390], [667, 331], [768, 1024], [1024, 768], [1440, 900], [2200, 1200]])
   test(`everything fits at ${width} by ${height}`, async ({ page }) => {
     test.setTimeout(180000);
@@ -226,6 +302,7 @@ test.describe('without a script', () => {
     }
     await expect(page.locator('.still img').first()).toBeVisible();
     await expect(page.locator('.tricks').first()).toBeHidden();
+    await expect(page.locator('.options-open').first()).toBeHidden();
     await expect(page.locator('#bar')).toBeHidden();
   });
 });
